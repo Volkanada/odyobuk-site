@@ -1,4 +1,4 @@
-# odyobuk.com/dene: yalnız index.php açılır
+# odyobuk.com/dene: yalnız index.php ve bildirim.php (stüdyo sunucusunun imzalı bildirim isteği) açılır
 Options -Indexes
 DirectoryIndex index.php
 <FilesMatch "^(ortak|sil|cloudflare|ayar\.ornek)\.php$|\.(sql|md)$">
