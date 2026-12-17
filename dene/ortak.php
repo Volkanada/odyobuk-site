@@ -117,6 +117,9 @@ function istemci_ip(): string {
             if (ip_aralikta($uzak, $c)) { $ip = $cf; break; }
         }
     }
+    // 17 Ara 2026: site stüdyonun sunucusundan sunulur, /dene oradan buraya iletilir; ziyaretçi adresi yalnız o sunucudan gelirse kabul edilir
+    $oz = $_SERVER['HTTP_X_ODYOBUK_ISTEMCI'] ?? '';
+    if ($oz !== '' && filter_var($oz, FILTER_VALIDATE_IP) && $uzak === gethostbyname('studio.odyobuk.com')) { $ip = $oz; }
     $b = @inet_pton($ip);
     if ($b !== false && strlen($b) === 16) { return bin2hex(substr($b, 0, 8)) . '::/64'; }
     return $ip;
