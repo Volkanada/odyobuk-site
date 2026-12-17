@@ -59,12 +59,11 @@ header .durum{color:#e3e8ff}header button.durum:hover,header button.durum[aria-e
 .gerek{font-size:14px;line-height:1.5;color:var(--so);background:#fff;border-radius:14px;padding:14px 18px}
 .gerek b{color:var(--ko);font-weight:600}.gerek>b{display:block;margin-bottom:6px}.gerek ul{margin:0;padding-left:18px}
 .vitrin{margin-top:clamp(-290px,-21vw,-150px)}
-.ytk{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
-.ytk .oynat{position:absolute;left:50%;top:50%;width:clamp(64px,8vw,96px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--mv);box-shadow:0 12px 36px #101a4d66;transition:transform .15s}
-.ytk .oynat::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:clamp(12px,1.5vw,18px) 0 clamp(12px,1.5vw,18px) clamp(20px,2.5vw,30px);border-color:transparent transparent transparent #fff}
-.ytk:hover .oynat,.ytk:focus-visible .oynat{transform:translate(-50%,-50%) scale(1.08)}.ytk:focus-visible{outline:3px solid var(--mv);outline-offset:4px}
-.ytk .ysure{position:absolute;left:16px;bottom:14px;padding:6px 10px;border-radius:8px;background:#101a4dd9;color:#fff;font-size:14px;font-weight:600}
-.ytf{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;box-shadow:0 24px 60px #101a4d40}
+.tvid{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #101a4d40,0 0 0 1px #101a4d1f;background:#0b0e16;cursor:pointer}
+.tvid video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.tvid .ytl{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#0b0e16cc;color:#fff;font-size:13px;font-weight:600;text-decoration:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.tvid.acik .ytl,.tvid .ytl:focus-visible{opacity:1;transform:none;pointer-events:auto}.tvid .ytl:hover{background:#0b0e16}.tvid .ytl:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.tvid .ytl{transition:none}}
 .vitrin img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 24px 60px #101a4d40,0 0 0 1px #101a4d1f}
 .alan{padding-top:28px;display:flex;flex-wrap:wrap;gap:8px 26px;font-size:17px;color:var(--so)}.alan b{color:var(--ko)}
 .buyut{display:block;cursor:zoom-in}
@@ -222,7 +221,7 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 <li>Ekran en az 1280 px genişlik (dizüstü yeter). iPad ve telefon şimdilik desteklenmiyor.</li>
 <li>Dinlemek için kulaklık; kayıt yüklemek için sabit internet bağlantısı.</li></ul></div></div></div>
 </div></div>
-<div class="w vitrin"><a class="buyut" href="gorsel/tam/kurgu-acik.jpg?v=3" data-alt="Odyobuk Studio dinleme ekranı: üstte kitabın metni, ortada kurgu, altta kesikler, tekrarlar ve ham kayıt"><img class="x" src="gorsel/kurgu-acik.jpg?v=3" alt="Odyobuk Studio dinleme ekranı: üstte kitabın metni, ortada kurgu, altta kesikler, tekrarlar ve ham kayıt" width="1800" height="1125"></a></div>
+<div class="w vitrin"><div class="tvid"><video src="gorsel/tanitim.mp4?v=3" poster="gorsel/video-kapak.jpg?v=3" width="1800" height="1012" muted loop playsinline preload="auto" aria-label="Odyobuk Studio tanıtım videosu, sessiz"></video><a class="ytl" href="https://www.youtube.com/watch?v=jmKEq_KnlaE" target="_blank" rel="noopener">YouTube'da izle ↗</a></div></div>
 <div class="w alan" aria-label="Kullanım alanları"><b>Neler için</b><span>Sesli kitap</span><span>Hikâye</span><span>Podcast</span><span>YouTube</span><span>Reklam</span><span>Metinli her kayıt</span></div>
 <div class="w"><ul class="logolar" aria-label="Teslim edebildiğiniz platformlar ve aktarabildiğiniz DAW'lar">
 <li><img src="gorsel/logo/audible.svg" alt="Audible" class="lg"><small>ACX şartları</small></li><li><img src="gorsel/logo/storytel.png" alt="Storytel" class="lg st"><small>teslim ölçüsü</small></li><li><img src="gorsel/logo/spotify.svg" alt="Spotify" class="lg"><small>for Authors</small></li><li><img src="gorsel/logo/google-play.svg" alt="Google Play" class="lg"><small>Kitaplar</small></li>
@@ -378,7 +377,12 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 })();</script>
 <script>(function(){var b=document.querySelector(".yildiz"),g=document.getElementById("gerek");if(!b||!g)return;
 b.addEventListener("click",function(){var a=g.hidden;g.hidden=!a;b.setAttribute("aria-expanded",a?"true":"false");});})();</script>
-
+<script>
+document.querySelectorAll('.tvid').forEach(function(k){var v=k.querySelector('video'),a=k.querySelector('.ytl'),t;
+var az=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!az){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+k.addEventListener('click',function(e){if(e.target===a)return;if(az&&v.paused){v.play();}k.classList.add('acik');clearTimeout(t);t=setTimeout(function(){k.classList.remove('acik');},5000);});});
+</script>
 <script>
 (function(){document.querySelectorAll('.karusel').forEach(function(k){var iz=k.querySelector('.kiz'),S=[].slice.call(iz.children),N=[].slice.call(k.querySelectorAll('.knok i')),o=k.querySelector('.konce'),s=k.querySelector('.ksonra');
 function aktif(){var x=iz.scrollLeft,b=0,m=1e9;S.forEach(function(e,i){var d=Math.abs(e.offsetLeft-iz.offsetLeft-x);if(d<m){m=d;b=i;}});return b;}
