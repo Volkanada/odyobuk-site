@@ -267,6 +267,31 @@ function kisi_sil(string $eposta_ozet): int {
 }
 
 // ---------- e-posta gönderimi: kimlik doğrulamalı SMTP (ssl:// 465 ya da STARTTLS 587) ----------
+// Bütün otomatik postaların tek kalıbı (17 Ara 2026, Volkan: «evet logo eklensin otomatik maillere»): düz yazı aynen, yanında aynı yazı
+// Odyobuk simgesiyle. Simge postanın İÇİNDE (CID): dış adres yok, açılma izi yok. Simge dosyası yoksa yalnız düz yazı gider.
+// Döner: [Content-* başlıkları, gövde].
+function posta_govde(string $govde): array {
+    $duz = chunk_split(base64_encode($govde));
+    $simge = @file_get_contents(__DIR__ . '/../simge-96.png');
+    if ($simge === false || $simge === '') {
+        return [['Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64'], $duz];
+    }
+    $yazi = nl2br(preg_replace('~https://[^\s<>«»]+~u', '<a href="$0" style="color:#2f6fe4">$0</a>', h(trim($govde))), false);
+    $html = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        . '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>'
+        . '<body style="margin:0;padding:24px;font-family:-apple-system,\'Segoe UI\',Arial,sans-serif;font-size:16px;line-height:1.5">'
+        . '<div style="max-width:560px"><img src="cid:simge@odyobuk.com" width="48" height="48" alt="Odyobuk Studio" style="display:block;border:0;margin:0 0 20px">'
+        . '<div>' . $yazi . '</div></div></body></html>';
+    $a = 'a' . bin2hex(random_bytes(12)); $b = 'b' . bin2hex(random_bytes(12));
+    return [["Content-Type: multipart/alternative; boundary=\"$a\""],
+        "--$a\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n$duz"
+        . "--$a\r\nContent-Type: multipart/related; type=\"text/html\"; boundary=\"$b\"\r\n\r\n"
+        . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html))
+        . "--$b\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <simge@odyobuk.com>\r\n"
+        . "Content-Disposition: inline; filename=\"odyobuk.png\"\r\n\r\n" . chunk_split(base64_encode($simge))
+        . "--$b--\r\n--$a--\r\n"];
+}
+
 function posta_gonder(string $alici, string $konu, string $govde): bool {
     $a = ayar();
     if (!eposta_gecerli($alici)) { return false; }
@@ -297,13 +322,14 @@ function posta_gonder(string $alici, string $konu, string $govde): bool {
     $ok = $ok && $yaz('AUTH LOGIN', '334') && $yaz(base64_encode($a['smtp_kullanici']), '334') && $yaz(base64_encode($a['smtp_sifre']), '235')
         && $yaz("MAIL FROM:<$kimden>", '250') && $yaz("RCPT TO:<$alici>", '250') && $yaz('DATA', '354');
     if ($ok) {
+        [$tur, $icerik] = posta_govde($govde);
         $basliklar = [
             'From: ' . mb_encode_mimeheader($a['posta_ad'] ?? 'Odyobuk Studio', 'UTF-8') . " <$kimden>",
             "To: <$alici>", 'Subject: ' . mb_encode_mimeheader($konu, 'UTF-8'), 'Date: ' . date('r'),
             ...($yanit !== '' ? ['Reply-To: ' . mb_encode_mimeheader($a['posta_ad'] ?? 'Odyobuk Studio', 'UTF-8') . " <$yanit>"] : []),
             'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . substr(strrchr($kimden, '@'), 1) . '>',
-            'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64'];
-        $veri = implode("\r\n", $basliklar) . "\r\n\r\n" . chunk_split(base64_encode($govde));
+            'MIME-Version: 1.0', ...$tur];
+        $veri = implode("\r\n", $basliklar) . "\r\n\r\n" . $icerik;
         $ok = $yaz($veri . "\r\n.", '250');
     }
     @fwrite($s, "QUIT\r\n"); fclose($s);
