@@ -12,10 +12,10 @@ cp fonts/*.woff2 fonts/OFL.txt "$HEDEF/fonts/"
 cp index.html "$HEDEF/index.html"
 # sekme / ana ekran simgeleri (iPhone Chrome / Safari gömülü simgeyi göstermez, dosya ister)
 cp favicon.ico simge-96.png simge-180.png "$HEDEF/"
-# ücretsiz deneme (odyobuk.com/dene) ve stüdyonun bildirim ucu (bildirim.php): yalnız bu dosyalar; ayar web kökü dışında (~/odyobuk-deneme/ayar.php)
+# ücretsiz deneme (odyobuk.com/dene) ve stüdyonun bildirim ucu (bildirim.php): yalnız bu dosyalar (yeni dosya buraya YAZILMAZSA kopyalanmaz; önce kullanılanlar, sonra kullananlar); ayar web kökü dışında (~/odyobuk-deneme/ayar.php)
 if [ -d dene ]; then
   mkdir -p "$HEDEF/dene"
-  for f in index.php bildirim.php ortak.php sil.php cloudflare.php .htaccess; do cp "dene/$f" "$HEDEF/dene/$f"; done
+  for f in .htaccess gecici_alan.txt gecici_mx.txt gecici.php ortak.php index.php bildirim.php sil.php cloudflare.php; do cp "dene/$f" "$HEDEF/dene/$f"; done
 fi
 [ -f aydinlatma.html ] && cp aydinlatma.html "$HEDEF/aydinlatma.html"
 # ana sayfadaki deneme alanının örnekleri (ses + analiz sonucu)

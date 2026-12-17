@@ -1,6 +1,6 @@
 # odyobuk.com/dene: yalnız index.php ve bildirim.php (stüdyo sunucusunun imzalı bildirim isteği) açılır
 Options -Indexes
 DirectoryIndex index.php
-<FilesMatch "^(ortak|sil|cloudflare|ayar\.ornek)\.php$|\.(sql|md)$">
+<FilesMatch "^(ortak|sil|cloudflare|gecici|ayar\.ornek)\.php$|\.(sql|md|txt)$">
   Require all denied
 </FilesMatch>
