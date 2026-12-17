@@ -49,10 +49,10 @@ header .sag{display:flex;align-items:center;gap:12px}
 header .durum{color:#e3e8ff}header .dpanel,header .dpanel .dbas b,header .dpanel dd{color:var(--ko)}header button.durum:hover,header button.durum[aria-expanded="true"]{background:#ffffff1f;border-color:#ffffff40}
 .hero{padding-top:clamp(36px,4.5vw,64px);padding-bottom:clamp(190px,24.5vw,340px)}
 .rozet{display:inline-flex;align-items:center;gap:6px;margin-bottom:18px;padding:6px 14px 6px 6px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff38;color:#fff;font-size:15px;font-weight:600;text-decoration:none}.rozet:hover{background:#ffffff30;color:#fff}.rozet b{padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,#2ae1ee,#7cf0b4);color:#0b1a4d;font-family:var(--bas);font-size:15px;font-variant-numeric:tabular-nums}.rozet .sayac{display:inline-block;min-width:2ch;text-align:right}
-.ai{display:inline-block;position:relative;white-space:nowrap;margin-right:.07em;padding-right:.04em;padding-bottom:.14em;margin-bottom:-.14em;background:linear-gradient(90deg,#39ff6a 50%,#ffffff73 50%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ai-renk 1.8s linear .6s both}
+.ai{display:inline-block;position:relative;white-space:nowrap;margin-right:.07em;padding-right:.04em;padding-bottom:.14em;margin-bottom:-.14em;background:linear-gradient(#8896f1,#8896f1) right/0% 100% no-repeat,linear-gradient(90deg,#5ec2ff,#978efb);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ai-renk 1.8s linear .6s both}
 .ai::after{content:"";position:absolute;left:100%;top:.02em;bottom:.12em;width:.035em;border-radius:.02em;background:#fff;animation:ai-cizgi 1.8s linear .6s both}
 .ai::before{content:"";position:absolute;z-index:1;left:calc(100% - .0875em);top:-.07em;width:.21em;height:.13em;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%);animation:ai-bas 1.8s linear .6s both}
-@keyframes ai-renk{from{background-position:100% 0}}
+@keyframes ai-renk{from{background-size:100% 100%,auto}}
 @keyframes ai-cizgi{from{left:0}}
 @keyframes ai-bas{from{left:-.0875em}}
 @media (prefers-reduced-motion:reduce){.ai,.ai::before,.ai::after{animation:none}}
