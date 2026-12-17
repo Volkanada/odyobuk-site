@@ -3,7 +3,6 @@
 // Stüdyo e-posta adresini hiç görmez: bilette yalnız opak kimlik (e-postanın tuzla özeti) var.
 declare(strict_types=1);
 require __DIR__ . '/ortak.php';
-require __DIR__ . '/gecici.php';
 
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
@@ -41,7 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hata = 'Bu internet bağlantısından çok istek geldi; bir saat sonra yeniden deneyin ya da odyobuk@seslendirmeevi.com.tr adresine yazın.';
                 goto bitti;
             }
-            if (posta_ulasmaz($norm)) { $hata = 'Geçerli bir e-posta adresi yazın.'; goto bitti; }
             $ayrilan = [];                                   // [tur, anahtar, pencere]
             $geri = function () use (&$ayrilan, $oz): void {
                 foreach ($ayrilan as [$t, $a, $p]) { if ($t === 'kv') { kv_sil($a); } else { sayac_geri($t, $a, $p); } }
@@ -138,12 +136,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $s = db()->prepare('SELECT * FROM deneme_kisi WHERE eposta_ozet = ?'); $s->execute([$oz]);
                 $var = $s->fetch();
                 $duyuru = ($_COOKIE['od_duyuru'] ?? '0') === '1' ? 1 : 0;
-                if (!$var && gecici_eposta($norm)) {
-                    // kaydı olmayan geçici adres: burada kayıt ve oturum açılmaz. Studio'da hesabı varsa şifresini yeniler, yoksa hesap açılmaz
-                    if (hiz('bilet_k1', kimlik($norm), 60, 3) && hiz('bilet_k60', kimlik($norm), 3600, 20)) { $bilet = kisi_bileti($norm); $gorunum = 'git'; }
-                    else { $hata = 'Çok sık istek yapıldı; bir dakika sonra yeniden deneyin.'; $gorunum = 'eposta'; }
-                    goto bitti;
-                }
                 if ($var) {
                     db()->prepare('UPDATE deneme_kisi SET dogrulama = ?, kvkk_onay = ?, duyuru_onay = ? WHERE id = ?')
                         ->execute([time(), time(), max($duyuru, (int)$var['duyuru_onay']), $var['id']]);
@@ -162,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 oturum_ac($kid);
                 // doğrulanınca doğrudan Studio'nun kayıt sayfasına (hesap aç / şifre yenile); bilet kimlik başına sınırlı
                 if (hiz('bilet_k1', kimlik($norm), 60, 3) && hiz('bilet_k60', kimlik($norm), 3600, 20)) {
-                    $bilet = kisi_bileti($norm); $gorunum = 'git'; goto bitti;
+                    $bilet = bilet(kimlik($norm)); $gorunum = 'git'; goto bitti;
                 }
                 header('Location: /dene/', true, 303);
                 exit;
@@ -176,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hata = 'Çok sık istek yapıldı; bir dakika sonra yeniden deneyin.'; $gorunum = 'hazir';
         } else {
             db()->prepare('UPDATE deneme_kisi SET son_deneme = ?, deneme_sayisi = deneme_sayisi + 1 WHERE id = ?')->execute([time(), $kisi['id']]);
-            $bilet = kisi_bileti($kisi['eposta']); $gorunum = 'git';
+            $bilet = bilet($kisi['kimlik']); $gorunum = 'git';
         }
     }
 
