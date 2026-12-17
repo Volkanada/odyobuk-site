@@ -88,13 +88,19 @@ header .durum{color:#e3e8ff}header .dpanel,header .dpanel .dbas b,header .dpanel
 .logodip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px;font-size:13px;color:var(--so)}
 .logodip .evi{display:inline-flex;align-items:center;gap:10px;color:var(--ko);font-size:15px;font-weight:600;text-decoration:none}.logodip .evi img{height:40px;width:auto}
 @media (max-width:700px){.logolar{grid-template-columns:repeat(2,1fr)}}
-.isik{position:fixed;inset:0;z-index:50;margin:0;max-width:none;max-height:none;width:100%;height:100%;border:0;padding:0;background:#0a0f2ef2;overflow:auto}
+.isik{position:fixed;inset:0;z-index:50;margin:0;max-width:none;max-height:none;width:100%;height:100%;border:0;padding:0;background:#0a0f2e;color:#fff;overflow:hidden;overscroll-behavior:contain}
+.isik[open]{display:flex;flex-direction:column}
 .isik::backdrop{background:transparent}
-.isik img{display:block;margin:56px auto 24px;max-width:calc(100% - 32px);height:auto;border-radius:10px;cursor:zoom-out;box-shadow:0 20px 60px #0008}
-.isik.dogal img{max-width:none}
-.isik .ibar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff;background:#0a0f2ecc;font-size:15px}
-.isik .ibar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.isik button{font:inherit;color:#fff;background:#ffffff1f;border:0;border-radius:18px;min-height:36px;padding:0 14px;cursor:pointer}.isik button:hover{background:#ffffff38}
+html.isikta,html.isikta body{overflow:hidden}
+.isik .iust{display:flex;align-items:center;gap:10px;padding:12px 14px 0}.isik .isay{font-size:14px;opacity:.75;flex:1}
+.isik .isahne{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-y pinch-zoom}
+.isik .isahne img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px #0008;cursor:zoom-out;user-select:none}
+.isik.dogal{overflow:auto}.isik.dogal .isahne{display:block;overflow:visible}.isik.dogal .isahne img{max-width:none;max-height:none}
+.isik .ialt{display:flex;align-items:center;gap:12px;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+.isik .iad{flex:1;min-width:0;text-align:center;font-size:15px;line-height:1.35}.isik .iad b{display:block;font-size:16px}
+.isik button{font:inherit;color:#fff;background:#ffffff1f;border:0;border-radius:22px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;flex:none}.isik button:hover{background:#ffffff38}.isik button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.isik .iok{width:48px;height:48px;padding:0;font-size:20px}
+@media (max-width:899px){.isik #isikBoy{display:none}}
 .adimlar{margin:40px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:36px 24px}
 .adimlar li{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:3px solid var(--mv)}
 .adimlar .n{font-family:var(--bas);font-weight:700;font-size:17px;color:var(--mv)}
@@ -108,9 +114,8 @@ header .durum{color:#e3e8ff}header .dpanel,header .dpanel .dbas b,header .dpanel
 .tema{position:relative;aspect-ratio:1800/1125;border-radius:12px;overflow:hidden;box-shadow:0 18px 44px #101a4d2e}
 .tema img{position:absolute;inset:0;width:100%;height:100%}
 .tema img+img{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
-.tema a{position:absolute;top:14px;padding:6px 12px;border-radius:20px;font-size:14px;font-weight:600;text-decoration:none;z-index:1}
-.tema .k{left:14px;background:#000c;color:#fff}.tema .a{right:14px;background:#fffe;color:#111}.tema a:hover{outline:2px solid var(--mv)}
-.tema a::after{content:'';position:absolute;top:-14px;bottom:-900px;width:580%}.tema .k::after{left:-14px}.tema .a::after{right:-14px}
+.tema span{position:absolute;top:14px;padding:6px 12px;border-radius:20px;font-size:14px;font-weight:600;text-decoration:none;z-index:1}
+.tema .k{left:14px;background:#000c;color:#fff}.tema .a{right:14px;background:#fffe;color:#111}
 .kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:24px}
 .kutu{background:var(--zi);border-radius:20px;padding:clamp(22px,2.6vw,34px);display:flex;flex-direction:column;gap:14px}
 .kutu p{font-size:17px}
@@ -147,7 +152,7 @@ header .durum{color:#e3e8ff}header .dpanel,header .dpanel .dbas b,header .dpanel
 .son .sorkutu .btn{min-height:42px;border-radius:21px;background:var(--ko);color:#fff}
 .son .sorip{justify-content:flex-start}.son .sorip button{background:#ffffff1f;border-color:#ffffff40;color:#fff}.son .sorip button:hover{background:#ffffff33;color:#fff;border-color:#fff8}
 footer .w{padding-top:26px;padding-bottom:26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;font-size:15px;color:var(--so)}
-footer .evi img{height:44px;width:auto;display:block}footer a{color:var(--so)}footer .sp{flex:1}
+footer .evi img{height:44px;width:auto;display:block}footer .sosyal{display:flex;gap:6px}footer .sosyal a{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:50%;color:var(--ko);background:var(--zi)}footer .sosyal a:hover{background:var(--mv);color:#fff}footer .sosyal svg{width:20px;height:20px}footer a{color:var(--so)}footer .sp{flex:1}
 @media (max-width:900px){.iki,.iki.ters{grid-template-columns:1fr}.iki.ters>div:first-child{order:2}}
 @media (max-width:600px){header nav{order:3;flex:1 1 100%}header .w{justify-content:space-between;gap:10px 12px}header .sag{gap:8px}header .sag .btn{min-height:42px;padding:0 16px;font-size:15px}.brand{font-size:17px}}
 
@@ -234,7 +239,7 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 
 <section id="ozellik" class="w bolum ozellik">
 <div class="iki"><div><h2>Kaydı tarayıcıda alın.</h2><p>Ses kartınızı ve girişinizi seçin; metin önünüzde dururken okuyun. Hatalı yeri seçip yeniden kaydedin (punch-in).</p><p>Durduğunuzda «Burada mı kaldınız?» diye sorar; ertesi gün kaldığınız kelimeden devam edersiniz.</p><div class="yon"><h3>Yönetmen uzaktan bağlansın. <span class="beta">BETA</span></h3><p>Yönetmen bağlantıyla katılır: sizi görür ve duyar, take'lere yıldız ve not bırakır. Görüşme kaydedilmez; ses ve görüntü şifreli iletilir.</p></div></div><div><a class="buyut" href="gorsel/tam/kayit-acik.jpg?v=3" data-alt="Kayıt ekranı: kitabın metni, take listesi ve mikrofon kanalı"><img class="ek" src="gorsel/kayit-acik.jpg?v=3" alt="Kayıt ekranı: kitabın metni, take listesi ve mikrofon kanalı" width="1800" height="1125" loading="lazy" decoding="async"></a></div></div>
-<div class="iki ters"><div><div class="tema"><img src="gorsel/kurgu-koyu.jpg?v=3" alt="Dinleme ekranı, koyu tema" loading="lazy" decoding="async"><img src="gorsel/kurgu-acik.jpg?v=3" alt="Dinleme ekranı, açık tema" loading="lazy" decoding="async"><a class="buyut k" href="gorsel/tam/kurgu-koyu.jpg?v=3" data-alt="Dinleme ekranı, koyu tema">Koyu tema</a><a class="buyut a" href="gorsel/tam/kurgu-acik.jpg?v=3" data-alt="Dinleme ekranı, açık tema">Açık tema</a></div></div><div><h2>Her kelime bir kez, son okumasıyla.</h2><p>Tekrarlar, yanlış okumalar, nefes ve ağız sesleri ayıklanır; silinmez, kurgunun altındaki kanallarda durur. Başka bir okumayı beğendiyseniz alttan alıp kurguya koyun.</p><p>En altta ham kayıt (RAW), kurguyla hizalı. Koyu ya da açık tema, tek tıkla.</p></div></div>
+<div class="iki ters"><div><div class="tema"><img src="gorsel/kurgu-koyu.jpg?v=3" alt="Dinleme ekranı, koyu tema" loading="lazy" decoding="async"><img src="gorsel/kurgu-acik.jpg?v=3" alt="Dinleme ekranı, açık tema" loading="lazy" decoding="async"><span class="k">Koyu tema</span><span class="a">Açık tema</span></div></div><div><h2>Her kelime bir kez, son okumasıyla.</h2><p>Tekrarlar, yanlış okumalar, nefes ve ağız sesleri ayıklanır; silinmez, kurgunun altındaki kanallarda durur. Başka bir okumayı beğendiyseniz alttan alıp kurguya koyun.</p><p>En altta ham kayıt (RAW), kurguyla hizalı. Koyu ya da açık tema, tek tıkla.</p></div></div>
 <div class="kutular"><article class="kutu koyu"><h3>Kurguyu dilediğiniz gibi düzenleyin.</h3><p>Kırpın, bölün, taşıyın; fade ve crossfade verin; kesip kopyalayın, yapıştırın. Kaydır'da arkası birlikte kayar, Serbest'te yalnız tuttuğunuz klip oynar. ⌘Z her adımı geri alır.</p></article>
 <article class="kutu"><h3>Okunmayacak yerleri ayırın.</h3><p>Künye, içindekiler, dipnotlar, tekrar eden satırlar. Metin sayfası bulur, siz topluca işaretlersiniz; sayıya, kısaltmaya okunuşunu yazarsınız.</p><div class="kes"><a class="buyut" href="gorsel/tam/metin-koyu.jpg?v=3" data-alt="Metin sayfası: bölümler ve okunmayacak yerler"><img src="gorsel/metin-koyu.jpg?v=3" alt="Metin sayfası: bölümler ve okunmayacak yerler" loading="lazy" decoding="async"></a></div></article></div>
 <div class="kutular"><article class="kutu"><h3>Revizeyi toplu gönderin.</h3><p>Metinde yeri seçin, notunuzu yazın. Sanatçıya belge (PDF ya da Word) ve okunacak aralığın sesi bütün revizeler için toplu hazırlanır. Gelen kayıt kurguda yerine oturur.</p></article><article class="kutu"><h3>Projeyi bilgisayarınıza alın.</h3><p>Ham kayıtlar, metin ve kurgu tek pakette iner. Paketi yeniden yüklediğinizde proje analiziyle, kurgusuyla açılır.</p></article></div>
@@ -262,8 +267,8 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 <div class="sorcevap" id="sorCevap" aria-live="polite"></div>
 <form class="sorkutu" id="sorDlgF" autocomplete="off"><input id="sorDlgIn" type="text" maxlength="500" placeholder="Başka bir şey sorun…" aria-label="Soru"><button class="btn d" type="submit">Sor</button></form></dialog>
 </main>
-<dialog class="isik" id="isik" aria-label="Görsel, tam boy"><div class="ibar"><span id="isikAd"></span><button type="button" id="isikOnce" aria-label="Önceki">←</button><button type="button" id="isikSonra" aria-label="Sonraki">→</button><button type="button" id="isikBoy">Gerçek boyut</button><button type="button" id="isikKapat" aria-label="Kapat">Kapat ×</button></div><img id="isikImg" alt=""></dialog>
-<footer><div class="w"><a class="evi" href="https://seslendirmeevi.com.tr" aria-label="Seslendirme Evi"><img src="gorsel/seslendirme-evi.png" alt="Seslendirme Evi"></a><span>Bir Seslendirme Evi ürünüdür.</span><a href="mailto:odyobuk@seslendirmeevi.com.tr">odyobuk@seslendirmeevi.com.tr</a><a href="/aydinlatma.html">Aydınlatma metni</a><span class="sp"></span><span>© 2026 Odyobuk Studio</span></div></footer>
+<dialog class="isik" id="isik" aria-label="Görsel, tam boy"><div class="iust"><span class="isay" id="isikSay"></span><button type="button" id="isikBoy">Gerçek boyut</button><button type="button" id="isikKapat" aria-label="Kapat">✕</button></div><div class="isahne" id="isikSahne"><img id="isikImg" alt=""></div><div class="ialt"><button type="button" class="iok" id="isikOnce" aria-label="Önceki">←</button><div class="iad" id="isikAd"></div><button type="button" class="iok" id="isikSonra" aria-label="Sonraki">→</button></div></dialog>
+<footer><div class="w"><a class="evi" href="https://seslendirmeevi.com.tr" aria-label="Seslendirme Evi"><img src="gorsel/seslendirme-evi.png" alt="Seslendirme Evi"></a><span>Bir Seslendirme Evi ürünüdür.</span><a href="mailto:odyobuk@seslendirmeevi.com.tr">odyobuk@seslendirmeevi.com.tr</a><a href="/aydinlatma.html">Aydınlatma metni</a><span class="sp"></span><nav class="sosyal" aria-label="Seslendirme Evi sosyal medya"><a href="https://instagram.com/seslendirmeevi" target="_blank" rel="noopener" aria-label="Seslendirme Evi Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a><a href="https://www.linkedin.com/company/seslendirme-evi/" target="_blank" rel="noopener" aria-label="Seslendirme Evi LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3"/></svg></a><a href="https://youtube.com/@seslendirmeevi" target="_blank" rel="noopener" aria-label="Seslendirme Evi YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></a><a href="https://www.facebook.com/SeslendirmeEvi" target="_blank" rel="noopener" aria-label="Seslendirme Evi Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H6.5v3.5H9V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/></svg></a></nav><span>© 2026 Odyobuk Studio</span></div></footer>
 <script>
 
 // durum rozeti + tıklayınca durum kutusu. studio.odyobuk.com/durum'a sorar (girişsiz, yalnız odyobuk.com'a CORS).
@@ -398,10 +403,15 @@ iz.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefa
 window.addEventListener('resize',guncel);guncel();});})();
 </script>
 <script>
+if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash)window.scrollTo(0,0);
 (function(){var d=document.getElementById('isik'),im=document.getElementById('isikImg'),ad=document.getElementById('isikAd'),L=[].slice.call(document.querySelectorAll('a.buyut')),i=0;
 if(!d||!d.showModal)return;
-function goster(n){i=(n+L.length)%L.length;var a=L[i];d.classList.remove('dogal');im.src=a.getAttribute('href');im.alt=a.getAttribute('data-alt')||'';ad.textContent=im.alt;d.scrollTop=0;}
-var geri=null;L.forEach(function(a,n){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();geri=a;goster(n);if(!d.open)d.showModal();});});
+var say=document.getElementById('isikSay'),sah=document.getElementById('isikSahne');
+function goster(n){i=(n+L.length)%L.length;var a=L[i];d.classList.remove('dogal');document.getElementById('isikBoy').textContent='Gerçek boyut';im.src=a.getAttribute('href');var t=a.getAttribute('data-alt')||'',k=t.indexOf(': ');im.alt=t;ad.innerHTML='';if(k>0){var b=document.createElement('b');b.textContent=t.slice(0,k);ad.appendChild(b);ad.appendChild(document.createTextNode(t.slice(k+2)));}else{ad.textContent=t;}say.textContent=(i+1)+' / '+L.length;d.scrollTop=0;}
+var x0=null,y0=0;sah.addEventListener('touchstart',function(e){if(e.touches.length===1&&!d.classList.contains('dogal')){x0=e.touches[0].clientX;y0=e.touches[0].clientY;}else x0=null;},{passive:true});
+sah.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)goster(i+(dx<0?1:-1));},{passive:true});
+sah.addEventListener('click',function(e){if(e.target===sah)d.close();});
+var geri=null;L.forEach(function(a,n){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();geri=a;goster(n);if(!d.open){document.documentElement.classList.add('isikta');d.showModal();}});});
 document.getElementById('isikKapat').onclick=function(){d.close();};
 document.getElementById('isikOnce').onclick=function(){goster(i-1);};
 document.getElementById('isikSonra').onclick=function(){goster(i+1);};
@@ -409,7 +419,7 @@ document.getElementById('isikBoy').onclick=function(){d.classList.toggle('dogal'
 im.onclick=function(){d.close();};
 d.addEventListener('click',function(e){if(e.target===d)d.close();});
 d.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')goster(i-1);else if(e.key==='ArrowRight')goster(i+1);});
-d.addEventListener('close',function(){im.removeAttribute('src');if(geri)geri.focus({preventScroll:true});document.getElementById('isikBoy').textContent='Gerçek boyut';});})();
+d.addEventListener('close',function(){document.documentElement.classList.remove('isikta');im.removeAttribute('src');if(geri)geri.focus({preventScroll:true});document.getElementById('isikBoy').textContent='Gerçek boyut';});})();
 </script>
 </body>
 </html>
