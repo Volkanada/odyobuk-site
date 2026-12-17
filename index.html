@@ -59,8 +59,8 @@ header .durum{color:#e3e8ff}header button.durum:hover,header button.durum[aria-e
 .gerek{font-size:14px;line-height:1.5;color:var(--so);background:#fff;border-radius:14px;padding:14px 18px}
 .gerek b{color:var(--ko);font-weight:600}.gerek>b{display:block;margin-bottom:6px}.gerek ul{margin:0;padding-left:18px}
 .vitrin{margin-top:clamp(-290px,-21vw,-150px)}
-.tvid{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #101a4d40,0 0 0 1px #101a4d1f;background:#0b0e16 center/cover no-repeat;cursor:pointer}
-.tvid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;pointer-events:none}.tvid .ort{position:absolute;inset:0}
+.tvid{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #101a4d40,0 0 0 1px #101a4d1f;background:#0b0e16 center/cover no-repeat;cursor:pointer;aspect-ratio:16/9}
+.tvid iframe{position:absolute;left:0;width:100%;top:calc(-1 * max(64px,16%));height:calc(100% + 2 * max(64px,16%));border:0;pointer-events:none}.tvid .ort{position:absolute;inset:0}.tvid .kapak{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s;pointer-events:none}.tvid.oynuyor .kapak{opacity:0}
 .tvid .ytl{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#0b0e16cc;color:#fff;font-size:13px;font-weight:600;text-decoration:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
 .tvid.acik .ytl,.tvid .ytl:focus-visible{opacity:1;transform:none;pointer-events:auto}.tvid .ytl:hover{background:#0b0e16}.tvid .ytl:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tvid .ytl{transition:none}}
@@ -221,7 +221,7 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 <li>Ekran en az 1280 px genişlik (dizüstü yeter). iPad ve telefon şimdilik desteklenmiyor.</li>
 <li>Dinlemek için kulaklık; kayıt yüklemek için sabit internet bağlantısı.</li></ul></div></div></div>
 </div></div>
-<div class="w vitrin"><div class="tvid" style="background-image:url(gorsel/video-kapak.jpg?v=3)"><iframe src="https://www.youtube-nocookie.com/embed/jmKEq_KnlaE?autoplay=1&mute=1&loop=1&playlist=jmKEq_KnlaE&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3" title="Odyobuk Studio tanıtım videosu" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe><div class="ort" aria-hidden="true"></div><a class="ytl" href="https://www.youtube.com/watch?v=jmKEq_KnlaE" target="_blank" rel="noopener">YouTube'da izle ↗</a></div></div>
+<div class="w vitrin"><div class="tvid" style="background-image:url(gorsel/video-kapak.jpg?v=3)"><iframe src="https://www.youtube-nocookie.com/embed/jmKEq_KnlaE?autoplay=1&mute=1&loop=1&playlist=jmKEq_KnlaE&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&enablejsapi=1" title="Odyobuk Studio tanıtım videosu" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe><img class="kapak" src="gorsel/video-kapak.jpg?v=3" alt="" aria-hidden="true"><div class="ort" aria-hidden="true"></div><a class="ytl" href="https://www.youtube.com/watch?v=jmKEq_KnlaE" target="_blank" rel="noopener">YouTube'da izle ↗</a></div></div>
 <div class="w alan" aria-label="Kullanım alanları"><b>Neler için</b><span>Sesli kitap</span><span>Hikâye</span><span>Podcast</span><span>YouTube</span><span>Reklam</span><span>Metinli her kayıt</span></div>
 <div class="w"><ul class="logolar" aria-label="Teslim edebildiğiniz platformlar ve aktarabildiğiniz DAW'lar">
 <li><img src="gorsel/logo/audible.svg" alt="Audible" class="lg"><small>ACX şartları</small></li><li><img src="gorsel/logo/storytel.png" alt="Storytel" class="lg st"><small>teslim ölçüsü</small></li><li><img src="gorsel/logo/spotify.svg" alt="Spotify" class="lg"><small>for Authors</small></li><li><img src="gorsel/logo/google-play.svg" alt="Google Play" class="lg"><small>Kitaplar</small></li>
@@ -378,7 +378,12 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 <script>(function(){var b=document.querySelector(".yildiz"),g=document.getElementById("gerek");if(!b||!g)return;
 b.addEventListener("click",function(){var a=g.hidden;g.hidden=!a;b.setAttribute("aria-expanded",a?"true":"false");});})();</script>
 <script>
-document.querySelectorAll('.tvid').forEach(function(k){var a=k.querySelector('.ytl'),t;
+document.querySelectorAll('.tvid').forEach(function(k){var a=k.querySelector('.ytl'),f=k.querySelector('iframe'),t,z,y=0;
+function dur(s){clearTimeout(z);if(s===1){z=setTimeout(function(){k.classList.add('oynuyor');},3200);}else if(s===0||s===3||s===-1){k.classList.remove('oynuyor');}}
+window.addEventListener('message',function(e){if(e.source!==f.contentWindow)return;var d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data;}catch(x){return;}if(!d)return;
+if(d.event==='onStateChange')dur(d.info);else if(d.event==='infoDelivery'&&d.info&&typeof d.info.playerState==='number')dur(d.info.playerState);});
+function dinle(){try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');}catch(x){}if(++y<20&&!k.classList.contains('oynuyor'))setTimeout(dinle,500);}
+f.addEventListener('load',dinle);setTimeout(function(){k.classList.add('oynuyor');},12000);
 k.addEventListener('click',function(e){if(e.target===a)return;k.classList.add('acik');clearTimeout(t);t=setTimeout(function(){k.classList.remove('acik');},5000);});});
 </script>
 <script>
