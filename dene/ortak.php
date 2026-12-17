@@ -246,10 +246,9 @@ function oturum_kapat(): void {
 // ---------- deneme bileti (web/deneme.py bilet_coz ile birebir) ----------
 function b64(string $b): string { return rtrim(strtr(base64_encode($b), '+/', '-_'), '='); }
 
-function bilet(string $kimlik, bool $gecici = false, array $ikizler = []): string {
-    $v = time(); $ek = $gecici || $ikizler;                // v2: sonda «g» (geçici posta) ve ikiz kimlikler
-    $govde = b64(($ek ? 'v2' : 'v1') . "|$kimlik|$v|" . ($v + BILET_OMUR) . '|' . b64(random_bytes(16))
-        . ($ek ? '|' . ($gecici ? 'g' : '') . '|' . implode(',', $ikizler) : ''));
+function bilet(string $kimlik): string {
+    $v = time();
+    $govde = b64("v1|$kimlik|$v|" . ($v + BILET_OMUR) . '|' . b64(random_bytes(16)));
     return $govde . '.' . b64(hash_hmac('sha256', $govde, ayar()['bilet_sir'], true));
 }
 
