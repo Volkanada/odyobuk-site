@@ -292,48 +292,103 @@ function posta_govde(string $govde): array {
         . "--$b--\r\n--$a--\r\n"];
 }
 
+// Gönderim yolları (17 Ara 2026, Volkan: «no-reply'dan değil de odyobuk@seslendirmeevi.com.tr'den yollayalım»): ayarda 'posta_ilk' doluysa önce o
+// hesap (Google SMTP), posta karşıya teslim EDİLMEDİYSE aynı posta bugünkü no-reply yoluyla. Gövde gittikten sonra cevap gelmediyse belirsizdir:
+// ikinci kez yollanmaz (çift posta olmasın). 'posta_ilk' yok / eksikse yalnız bugünkü yol.
+function posta_ilk(array $a): ?array {
+    $i = $a['posta_ilk'] ?? null;
+    if (!is_array($i)) { return null; }
+    $y = [];
+    foreach (['sunucu', 'kullanici', 'sifre', 'kimden'] as $k) {
+        $y[$k] = is_string($i[$k] ?? null) ? trim($i[$k]) : '';
+        if ($y[$k] === '') { return null; }
+    }
+    if (!eposta_gecerli($y['kimden'])) { return null; }
+    $y['sifre'] = str_replace(' ', '', $y['sifre']);                 // Google uygulama şifresini dörderli gruplarla gösterir
+    return $y + ['port' => (int)($i['port'] ?? 465), 'baglan' => 5, 'toplam' => 10];
+}
+
 function posta_gonder(string $alici, string $konu, string $govde): bool {
     $a = ayar();
     if (!eposta_gecerli($alici)) { return false; }
-    // yanıtlar info@'ya (no-reply'a yazılan yanıt kaybolmasın). Değer YALNIZ ayardan / sabitten, kullanıcı girdisinden
-    // asla; adres doğrulanır (CR/LF ve geçersiz adres başlığa giremez). From ve zarf göndereni (MAIL FROM) değişmez (SPF / DKIM).
-    $yanit = (string)($a['posta_yanit'] ?? 'info@odyobuk.com');
+    // yanıtlar Seslendirme Evi'nin kutusuna (no-reply'a yazılan yanıt kaybolmasın). Değer YALNIZ ayardan / sabitten, kullanıcı girdisinden
+    // asla; adres doğrulanır (CR/LF ve geçersiz adres başlığa giremez). From ve zarf göndereni (MAIL FROM) yolun kendi adresidir (SPF / DKIM).
+    $yanit = (string)($a['posta_yanit'] ?? 'odyobuk@seslendirmeevi.com.tr');
     if (!eposta_gecerli($yanit)) { $yanit = ''; }
     if (($a['posta'] ?? 'smtp') === 'dosya') {                       // yalnız yerel deneme: diske yaz
         file_put_contents($a['posta_dosya'], json_encode(['alici' => $alici, 'konu' => $konu, 'govde' => $govde, 'yanit' => $yanit]) . "\n", FILE_APPEND);
         return true;
     }
-    $host = $a['smtp_sunucu']; $port = (int)($a['smtp_port'] ?? 465);
-    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
-    $hedef = ($port === 465 ? 'ssl://' : 'tcp://') . $host . ':' . $port;
-    $s = @stream_socket_client($hedef, $no, $hata, 15, STREAM_CLIENT_CONNECT, $ctx);
-    if (!$s) { error_log("odyobuk-deneme: smtp bağlanamadı ($no)"); return false; }
-    stream_set_timeout($s, 15);
-    $oku = function () use ($s): string { $t = ''; while (($l = fgets($s, 1024)) !== false) { $t .= $l; if (strlen($l) < 4 || $l[3] === ' ') { break; } } return $t; };
-    $yaz = function (string $k, string $bek) use ($s, $oku): bool {
-        if ($k !== '') { fwrite($s, $k . "\r\n"); }
-        $y = $oku(); if (strncmp($y, $bek, 3) !== 0) { error_log('odyobuk-deneme: smtp ' . substr($y, 0, 3)); return false; } return true; };
-    $ad = gethostname() ?: 'odyobuk.com';
-    $ok = $yaz('', '220') && $yaz("EHLO $ad", '250');
-    if ($ok && $port !== 465) {
-        $ok = $yaz('STARTTLS', '220') && stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) && $yaz("EHLO $ad", '250');
+    $ad = (string)($a['posta_ad'] ?? 'Odyobuk Studio');
+    $yol = ['sunucu' => $a['smtp_sunucu'], 'port' => (int)($a['smtp_port'] ?? 465), 'kullanici' => $a['smtp_kullanici'],
+        'sifre' => $a['smtp_sifre'], 'kimden' => $a['posta_kimden'], 'baglan' => 15, 'toplam' => 0];
+    $ilk = posta_ilk($a);
+    if ($ilk !== null) {
+        [$sonuc, $neden] = smtp_yolla($ilk, $alici, $konu, $govde, $ad, $yanit);
+        if ($sonuc === 'gitti') { return true; }
+        if ($sonuc === 'belirsiz') { error_log('odyobuk-deneme: ilk posta yolu cevap vermedi, posta gitmiş olabilir; yeniden yollanmadı'); return true; }
+        error_log("odyobuk-deneme: ilk posta yolu olmadı ($neden), yedek yol deneniyor");
+        $yol['baglan'] = 6; $yol['toplam'] = 12;                     // sayfa iki yolun toplamını beklemesin
     }
-    $kimden = $a['posta_kimden'];
-    $ok = $ok && $yaz('AUTH LOGIN', '334') && $yaz(base64_encode($a['smtp_kullanici']), '334') && $yaz(base64_encode($a['smtp_sifre']), '235')
-        && $yaz("MAIL FROM:<$kimden>", '250') && $yaz("RCPT TO:<$alici>", '250') && $yaz('DATA', '354');
+    [$sonuc, $neden] = smtp_yolla($yol, $alici, $konu, $govde, $ad, $yanit);
+    if ($sonuc === 'gitti') { return true; }
+    error_log("odyobuk-deneme: smtp $neden");
+    return false;
+}
+
+/** Tek SMTP yolu. Döner: ['gitti' | 'olmadi' | 'belirsiz', neden]. 'olmadi': sunucu postayı kabul etmedi (başka yoldan yollanabilir);
+ *  'belirsiz': gövde tamamen gitti, cevap gelmedi. neden: aşama + 3 haneli kod; adres, şifre ya da sunucu yazısı içermez.
+ *  'toplam' > 0 ise bütün konuşma o kadar saniyede biter; 0 ise her okuma 15 sn (eski davranış). */
+function smtp_yolla(array $y, string $alici, string $konu, string $govde, string $ad, string $yanit): array {
+    $bas = microtime(true); $port = $y['port']; $kimden = $y['kimden'];
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
+    $hedef = ($port === 465 ? 'ssl://' : 'tcp://') . $y['sunucu'] . ':' . $port;
+    $s = @stream_socket_client($hedef, $no, $hata, $y['baglan'], STREAM_CLIENT_CONNECT, $ctx);
+    if (!$s) { return ['olmadi', "bağlanamadı ($no)"]; }
+    $sure = function (float $en_az = 0.2) use ($s, $y, $bas): void {
+        $k = $y['toplam'] > 0 ? max($en_az, $y['toplam'] - (microtime(true) - $bas)) : 15.0;
+        stream_set_timeout($s, (int)$k, (int)(($k - (int)$k) * 1e6));
+    };
+    $son = '';
+    $yaz = function (string $k, string $bek, float $en_az = 0.2) use ($s, $sure, &$son): bool {
+        $son = 'yok';
+        if ($k !== '' && @fwrite($s, $k . "\r\n") !== strlen($k) + 2) { $son = 'yazılamadı'; return false; }
+        $t = ''; $bitti = false;
+        while (true) {
+            $sure($en_az);
+            $l = @fgets($s, 1024);
+            if ($l === false) { break; }
+            $t .= $l; if (strlen($l) < 4 || $l[3] === ' ') { $bitti = true; break; }
+        }
+        if ($bitti && preg_match('/^\d{3}/', $t)) { $son = substr($t, 0, 3); }
+        return $son === $bek;
+    };
+    $asama = 'karşılama';
+    $ben = gethostname() ?: 'odyobuk.com';
+    $ok = $yaz('', '220') && $yaz("EHLO $ben", '250');
+    if ($ok && $port !== 465) {
+        $asama = 'şifreleme';
+        $ok = $yaz('STARTTLS', '220') && @stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) === true && $yaz("EHLO $ben", '250');
+    }
+    if ($ok) { $asama = 'giriş'; $ok = $yaz('AUTH LOGIN', '334') && $yaz(base64_encode($y['kullanici']), '334') && $yaz(base64_encode($y['sifre']), '235'); }
+    if ($ok) { $asama = 'gönderen'; $ok = $yaz("MAIL FROM:<$kimden>", '250'); }
+    if ($ok) { $asama = 'alıcı'; $ok = $yaz("RCPT TO:<$alici>", '250'); }
+    if ($ok) { $asama = 'gövde'; $ok = $yaz('DATA', '354'); }
+    $sonuc = 'olmadi';
     if ($ok) {
         [$tur, $icerik] = posta_govde($govde);
         $basliklar = [
-            'From: ' . mb_encode_mimeheader($a['posta_ad'] ?? 'Odyobuk Studio', 'UTF-8') . " <$kimden>",
+            'From: ' . mb_encode_mimeheader($ad, 'UTF-8') . " <$kimden>",
             "To: <$alici>", 'Subject: ' . mb_encode_mimeheader($konu, 'UTF-8'), 'Date: ' . date('r'),
-            ...($yanit !== '' ? ['Reply-To: ' . mb_encode_mimeheader($a['posta_ad'] ?? 'Odyobuk Studio', 'UTF-8') . " <$yanit>"] : []),
+            ...($yanit !== '' ? ['Reply-To: ' . mb_encode_mimeheader($ad, 'UTF-8') . " <$yanit>"] : []),
             'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . substr(strrchr($kimden, '@'), 1) . '>',
             'MIME-Version: 1.0', ...$tur];
         $veri = implode("\r\n", $basliklar) . "\r\n\r\n" . $icerik;
-        $ok = $yaz($veri . "\r\n.", '250');
+        $ok = $yaz($veri . "\r\n.", '250', 5.0);                     // gövde gittiyse cevaba en az 5 sn
+        $sonuc = $ok ? 'gitti' : ($son === 'yok' ? 'belirsiz' : 'olmadi');
     }
-    @fwrite($s, "QUIT\r\n"); fclose($s);
-    return $ok;
+    @fwrite($s, "QUIT\r\n"); @fclose($s);
+    return [$sonuc, "$asama $son"];
 }
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }

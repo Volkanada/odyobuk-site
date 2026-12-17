@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // hiçbir sınırı birlikte atlayamaz); bir sonraki reddederse ya da gönderim başarısız olursa ayrılanlar geri verilir.
             // Genel tavan (herkesi etkileyen) EN SON, yalnız gerçekten gönderilecekken düşülür.
             if (!hiz('kod_istek_ip', $ip, 3600, 60)) {
-                $hata = 'Bu internet bağlantısından çok istek geldi; bir saat sonra yeniden deneyin ya da info@odyobuk.com\'a yazın.';
+                $hata = 'Bu internet bağlantısından çok istek geldi; bir saat sonra yeniden deneyin ya da odyobuk@seslendirmeevi.com.tr adresine yazın.';
                 goto bitti;
             }
             $ayrilan = [];                                   // [tur, anahtar, pencere]
@@ -66,12 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             //  3) adres başına günde 20, 4) IP (/64) başına saatte 10, 5) genel saatte 200 — hepsi atomik
             if (!hiz('kod_egun', $oz, 86400, 20)) {
-                $geri(); $hata = 'Bugün bu adrese çok kod gönderildi; yarın yeniden deneyin ya da info@odyobuk.com\'a yazın.';
+                $geri(); $hata = 'Bugün bu adrese çok kod gönderildi; yarın yeniden deneyin ya da odyobuk@seslendirmeevi.com.tr adresine yazın.';
                 goto bitti;
             }
             $ayrilan[] = ['kod_egun', $oz, 86400];
             if (!hiz('kod_ip', $ip, 3600, 10)) {
-                $geri(); $hata = 'Bu internet bağlantısından çok kod istendi; bir saat sonra yeniden deneyin ya da info@odyobuk.com\'a yazın.';
+                $geri(); $hata = 'Bu internet bağlantısından çok kod istendi; bir saat sonra yeniden deneyin ya da odyobuk@seslendirmeevi.com.tr adresine yazın.';
                 goto bitti;
             }
             $ayrilan[] = ['kod_ip', $ip, 3600];
