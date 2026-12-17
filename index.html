@@ -59,6 +59,12 @@ header .durum{color:#e3e8ff}header button.durum:hover,header button.durum[aria-e
 .gerek{font-size:14px;line-height:1.5;color:var(--so);background:#fff;border-radius:14px;padding:14px 18px}
 .gerek b{color:var(--ko);font-weight:600}.gerek>b{display:block;margin-bottom:6px}.gerek ul{margin:0;padding-left:18px}
 .vitrin{margin-top:clamp(-290px,-21vw,-150px)}
+.ytk{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
+.ytk .oynat{position:absolute;left:50%;top:50%;width:clamp(64px,8vw,96px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--mv);box-shadow:0 12px 36px #101a4d66;transition:transform .15s}
+.ytk .oynat::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:clamp(12px,1.5vw,18px) 0 clamp(12px,1.5vw,18px) clamp(20px,2.5vw,30px);border-color:transparent transparent transparent #fff}
+.ytk:hover .oynat,.ytk:focus-visible .oynat{transform:translate(-50%,-50%) scale(1.08)}.ytk:focus-visible{outline:3px solid var(--mv);outline-offset:4px}
+.ytk .ysure{position:absolute;left:16px;bottom:14px;padding:6px 10px;border-radius:8px;background:#101a4dd9;color:#fff;font-size:14px;font-weight:600}
+.ytf{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;box-shadow:0 24px 60px #101a4d40}
 .vitrin img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 24px 60px #101a4d40,0 0 0 1px #101a4d1f}
 .alan{padding-top:28px;display:flex;flex-wrap:wrap;gap:8px 26px;font-size:17px;color:var(--so)}.alan b{color:var(--ko)}
 .buyut{display:block;cursor:zoom-in}
@@ -206,7 +212,7 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 <a class="btn c" href="https://studio.odyobuk.com">Studio'ya giriş</a></div></div></header>
 <main>
 <div class="ust"><div class="w hero">
-<h1>Kaydınızı yükleyin.<br> Editiniz, kahveniz bitmeden hazır.</h1>
+<h1>Yeni bir AI&nbsp;DAW deneyimi<br> Odyobuk</h1>
 <div class="serit"><p class="acik">Odyobuk kaydınızı metne göre dinler; tekrarları, yanlış okumaları, nefesleri ayıklar ve temiz kurguyu kendisi çıkarır. Size dinleyip onaylamak kalır.</p>
 <div class="eylem"><div class="dugmeler"><a class="btn b" href="/dene/">Şimdi dene<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn c" href="#fiyat">Fiyatlar</a></div>
 <p class="note">30 dakika ücretsiz analiz · Kurulum yok · Mac ve Windows tarayıcısından<button type="button" class="yildiz" aria-expanded="false" aria-controls="gerek" title="Sistem gereksinimleri">*</button></p>
@@ -372,6 +378,7 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 })();</script>
 <script>(function(){var b=document.querySelector(".yildiz"),g=document.getElementById("gerek");if(!b||!g)return;
 b.addEventListener("click",function(){var a=g.hidden;g.hidden=!a;b.setAttribute("aria-expanded",a?"true":"false");});})();</script>
+
 <script>
 (function(){document.querySelectorAll('.karusel').forEach(function(k){var iz=k.querySelector('.kiz'),S=[].slice.call(iz.children),N=[].slice.call(k.querySelectorAll('.knok i')),o=k.querySelector('.konce'),s=k.querySelector('.ksonra');
 function aktif(){var x=iz.scrollLeft,b=0,m=1e9;S.forEach(function(e,i){var d=Math.abs(e.offsetLeft-iz.offsetLeft-x);if(d<m){m=d;b=i;}});return b;}
