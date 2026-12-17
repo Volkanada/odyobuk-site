@@ -59,8 +59,8 @@ header .durum{color:#e3e8ff}header button.durum:hover,header button.durum[aria-e
 .gerek{font-size:14px;line-height:1.5;color:var(--so);background:#fff;border-radius:14px;padding:14px 18px}
 .gerek b{color:var(--ko);font-weight:600}.gerek>b{display:block;margin-bottom:6px}.gerek ul{margin:0;padding-left:18px}
 .vitrin{margin-top:clamp(-290px,-21vw,-150px)}
-.tvid{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #101a4d40,0 0 0 1px #101a4d1f;background:#0b0e16;cursor:pointer}
-.tvid video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.tvid{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #101a4d40,0 0 0 1px #101a4d1f;background:#0b0e16 center/cover no-repeat;cursor:pointer}
+.tvid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;pointer-events:none}.tvid .ort{position:absolute;inset:0}
 .tvid .ytl{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#0b0e16cc;color:#fff;font-size:13px;font-weight:600;text-decoration:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
 .tvid.acik .ytl,.tvid .ytl:focus-visible{opacity:1;transform:none;pointer-events:auto}.tvid .ytl:hover{background:#0b0e16}.tvid .ytl:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tvid .ytl{transition:none}}
@@ -221,7 +221,7 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 <li>Ekran en az 1280 px genişlik (dizüstü yeter). iPad ve telefon şimdilik desteklenmiyor.</li>
 <li>Dinlemek için kulaklık; kayıt yüklemek için sabit internet bağlantısı.</li></ul></div></div></div>
 </div></div>
-<div class="w vitrin"><div class="tvid"><video data-b="gorsel/tanitim.mp4?v=3" data-k="gorsel/tanitim-k.mp4?v=3" poster="gorsel/video-kapak.jpg?v=3" width="1800" height="1012" muted loop playsinline preload="none" aria-label="Odyobuk Studio tanıtım videosu, sessiz"></video><a class="ytl" href="https://www.youtube.com/watch?v=jmKEq_KnlaE" target="_blank" rel="noopener">YouTube'da izle ↗</a></div></div>
+<div class="w vitrin"><div class="tvid" style="background-image:url(gorsel/video-kapak.jpg?v=3)"><iframe src="https://www.youtube-nocookie.com/embed/jmKEq_KnlaE?autoplay=1&mute=1&loop=1&playlist=jmKEq_KnlaE&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3" title="Odyobuk Studio tanıtım videosu" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe><div class="ort" aria-hidden="true"></div><a class="ytl" href="https://www.youtube.com/watch?v=jmKEq_KnlaE" target="_blank" rel="noopener">YouTube'da izle ↗</a></div></div>
 <div class="w alan" aria-label="Kullanım alanları"><b>Neler için</b><span>Sesli kitap</span><span>Hikâye</span><span>Podcast</span><span>YouTube</span><span>Reklam</span><span>Metinli her kayıt</span></div>
 <div class="w"><ul class="logolar" aria-label="Teslim edebildiğiniz platformlar ve aktarabildiğiniz DAW'lar">
 <li><img src="gorsel/logo/audible.svg" alt="Audible" class="lg"><small>ACX şartları</small></li><li><img src="gorsel/logo/storytel.png" alt="Storytel" class="lg st"><small>teslim ölçüsü</small></li><li><img src="gorsel/logo/spotify.svg" alt="Spotify" class="lg"><small>for Authors</small></li><li><img src="gorsel/logo/google-play.svg" alt="Google Play" class="lg"><small>Kitaplar</small></li>
@@ -378,13 +378,8 @@ button.durum:hover,button.durum[aria-expanded="true"]{background:var(--bg2);bord
 <script>(function(){var b=document.querySelector(".yildiz"),g=document.getElementById("gerek");if(!b||!g)return;
 b.addEventListener("click",function(){var a=g.hidden;g.hidden=!a;b.setAttribute("aria-expanded",a?"true":"false");});})();</script>
 <script>
-document.querySelectorAll('.tvid').forEach(function(k){var v=k.querySelector('video'),a=k.querySelector('.ytl'),t;
-var az=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function yukle(){if(!v.getAttribute('src')){v.src=matchMedia('(max-width:700px)').matches?v.dataset.k:v.dataset.b;}}
-function oyna(){yukle();v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}
-var gorunur=false,elle=false;
-if('IntersectionObserver' in window){new IntersectionObserver(function(es){gorunur=es[es.length-1].isIntersecting;if(gorunur){if(!az||elle)oyna();}else if(!v.paused){v.pause();}},{threshold:.25}).observe(k);}else if(!az){oyna();}
-k.addEventListener('click',function(e){if(e.target===a)return;if(v.paused){elle=true;oyna();}k.classList.add('acik');clearTimeout(t);t=setTimeout(function(){k.classList.remove('acik');},5000);});});
+document.querySelectorAll('.tvid').forEach(function(k){var a=k.querySelector('.ytl'),t;
+k.addEventListener('click',function(e){if(e.target===a)return;k.classList.add('acik');clearTimeout(t);t=setTimeout(function(){k.classList.remove('acik');},5000);});});
 </script>
 <script>
 (function(){document.querySelectorAll('.karusel').forEach(function(k){var iz=k.querySelector('.kiz'),S=[].slice.call(iz.children),N=[].slice.call(k.querySelectorAll('.knok i')),o=k.querySelector('.konce'),s=k.querySelector('.ksonra');
